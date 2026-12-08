@@ -36,12 +36,21 @@
           "value": "no-store, no-cache, must-revalidate, max-age=0"
         }
       ]
+    },
+    {
+      "source": "/monitoring_brand_v5.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
+        }
+      ]
     }
   ],
   "redirects": [
     {
       "source": "/",
-      "destination": "/monitoring_v109.html?v=109-20261126-1421",
+      "destination": "/monitoring_brand_v5.html",
       "permanent": false
     }
   ]
