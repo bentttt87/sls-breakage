@@ -8,17 +8,17 @@
   core.async=false;
 
   function installBrand(){
-    const src='https://raw.githubusercontent.com/bentttt87/sls-breakage-input/main/brand_quadra_roman_v92.svg?v=20260929-v116';
+    const src='https://raw.githubusercontent.com/bentttt87/sls-dashboard/main/assets/quadra_roman_official.svg?v=20261208-v2';
     const loginLogo=document.getElementById('loginLogo');
     if(loginLogo){
-      loginLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:120px;max-width:120px;height:auto">`;
+      loginLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:240px;max-width:240px;height:auto">`;
     }
     const sideLogo=document.getElementById('sideLogo');
     if(sideLogo){
-      sideLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:104px;max-width:104px;height:auto;border-radius:5px">`;
+      sideLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:205px;max-width:205px;height:auto;border-radius:5px">`;
     }
     const box=document.querySelector('.login-box');
-    if(box) box.style.width='min(440px,100%)';
+    if(box) box.style.width='min(520px,100%)';
     const row=document.querySelector('.login .brandrow');
     if(row){row.style.gap='14px';row.style.alignItems='center';}
   }
