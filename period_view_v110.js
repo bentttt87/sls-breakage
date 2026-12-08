@@ -8,19 +8,16 @@
   core.async=false;
 
   function installBrand(){
-    const src='https://raw.githubusercontent.com/bentttt87/sls-dashboard/main/assets/quadra_roman_official.svg?v=20261208-v2';
-    const loginLogo=document.getElementById('loginLogo');
-    if(loginLogo){
-      loginLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:240px;max-width:240px;height:auto">`;
+    const src='https://raw.githubusercontent.com/bentttt87/sls-dashboard/main/assets/quadra_roman_official.svg?v=20261208-v3';
+    const css='display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;object-position:center;aspect-ratio:auto;';
+    for(const [id,width] of [['loginLogo',280],['sideLogo',205],['modalLogo',160]]){
+      const el=document.getElementById(id);if(!el)continue;
+      el.style.cssText='display:block;flex:0 0 auto;width:'+width+'px;max-width:100%;height:auto;min-height:0;overflow:visible;background:#fff;padding:8px;border-radius:6px;box-sizing:border-box';
+      if(!el.querySelector('img[data-sls-brand]'))el.innerHTML='<img data-sls-brand src="'+src+'" alt="QUADRA | ROMAN" style="'+css+'">';
     }
-    const sideLogo=document.getElementById('sideLogo');
-    if(sideLogo){
-      sideLogo.innerHTML=`<img src="${src}" alt="QUADRA ROMAN" style="display:block;width:205px;max-width:205px;height:auto;border-radius:5px">`;
-    }
-    const box=document.querySelector('.login-box');
-    if(box) box.style.width='min(520px,100%)';
-    const row=document.querySelector('.login .brandrow');
-    if(row){row.style.gap='14px';row.style.alignItems='center';}
+    const box=document.querySelector('.login-box');if(box)box.style.width='min(520px,100%)';
+    const row=document.querySelector('.login .brandrow');if(row){row.style.cssText='display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;overflow:visible';}
+    const side=document.querySelector('.sidebar .brand');if(side){side.style.flexDirection='column';side.style.alignItems='center';side.style.textAlign='center';}
   }
 
   function installTerminology(){
