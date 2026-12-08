@@ -8,7 +8,7 @@
   core.async=false;
 
   function installBrand(){
-    const src='https://raw.githubusercontent.com/bentttt87/sls-dashboard/main/assets/quadra_roman_official.svg?v=20261208-v3';
+    const src='/brand_full_v4.svg';
     const css='display:block;width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain;object-position:center;aspect-ratio:auto;';
     for(const [id,width] of [['loginLogo',280],['sideLogo',205],['modalLogo',160]]){
       const el=document.getElementById(id);if(!el)continue;
@@ -79,10 +79,10 @@
   }
 
   installBrand();
-  [150,500,1200].forEach(ms=>setTimeout(installBrand,ms));
+
 
   core.onload=()=>{
-    installBrand();installTerminology();installFilterClose();
+    installTerminology();installFilterClose();
     setTimeout(()=>{try{if(typeof SESSION!=='undefined'&&SESSION&&typeof loadAll==='function')loadAll();}catch(_){ }},150);
   };
   core.onerror=()=>console.error('Breakage Monitoring core v111 gagal dimuat.');
