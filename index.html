@@ -110,7 +110,7 @@
 <body>
 <div class="login" id="login">
   <div class="login-box">
-    <div class="brandrow"><div id="loginLogo"></div><div><h1>SLS Breakage Monitoring</h1><div class="sub">Rekap breakage · monitoring insiden · rekonsiliasi SAP</div></div></div>
+    <div class="brandrow" style="flex-direction:column;text-align:center"><div id="loginLogo" style="width:280px;max-width:100%"><img data-sls-brand src="/brand_full_v4.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><h1>SLS Breakage Monitoring</h1><div class="sub">Rekap breakage · monitoring insiden · rekonsiliasi SAP</div></div></div>
     <label>User ID</label><input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Contoh: wms.jkt.spv">
     <label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
     <button class="primary full" id="loginBtn">Masuk</button>
@@ -121,7 +121,7 @@
 
 <div id="app" class="app" style="display:none">
   <aside class="sidebar">
-    <div class="brand"><div id="sideLogo"></div><div><div class="brand-title">SLS BREAKAGE<br>MONITORING</div><span class="tag">REKAP & KONTROL</span></div></div>
+    <div class="brand" style="flex-direction:column;text-align:center"><div id="sideLogo" style="width:205px;max-width:100%"><img data-sls-brand src="/brand_full_v4.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><div class="brand-title">SLS BREAKAGE<br>MONITORING</div><span class="tag">REKAP & KONTROL</span></div></div>
     <div class="side-note"><b>Fokus aplikasi</b>Melihat hasil breakage, rekap per RDC, detail insiden, dan rekonsiliasi SAP. Input dilakukan melalui Breakage Input.</div>
     <div class="nav">
       <button class="active" data-page="ringkasan">⌂ Ringkasan</button>
@@ -213,8 +213,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt=v=>v==null||v===''?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:2});
 const rate=v=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
-function logoSvg(size=58){return `<svg width="${size}" viewBox="0 0 100 80" aria-label="ROMAN"><path d="M12 47A38 38 0 0 1 88 47" fill="none" stroke="#ef1b2d" stroke-width="12"/><path d="M23 47A27 27 0 0 1 77 47" fill="none" stroke="#ffd21d" stroke-width="8"/><path d="M17 49h66l-8 10H25z" fill="#061b3c"/><circle cx="50" cy="48" r="8" fill="#ffd21d" stroke="#061b3c" stroke-width="4"/><text x="50" y="75" text-anchor="middle" font-size="18" font-weight="900" font-style="italic" fill="#ef1b2d">ROMAN</text></svg>`}
-$('loginLogo').innerHTML=logoSvg(64);$('sideLogo').innerHTML=logoSvg(54);
+
 function cleanErr(s){try{const j=JSON.parse(s);return j.message||j.error||s}catch{return String(s||'Gagal')}}
 function auth(){return SESSION?.access_token||PUBLIC_ANON}
 function currentPeriod(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
@@ -324,12 +323,12 @@ async function restore(){initPeriods();$('username').value=sessionStorage.getIte
 </script>
 <script src="/export_photos_v79.js?v=20260909"></script>
 <script src="/sap_master_only_v81.js?v=20260909"></script>
-<script src="/period_view_v110.js?v=20261103-v144"></script>
+<script src="/period_view_v110.js?v=20261208-v4"></script>
 <script src="/master_storage_archive_v143.js?v=20261111-v145"></script>
 <script src="/archive_history_recap_v143.js?v=20261103-v143"></script>
 <script src="/ytd_trend_v144.js?v=20261103-v144"></script>
 <script src="/input_coverage_v146.js?v=20261111-v146"></script>
 
-<script src="/period_view_v110.js?v=20260916v111"></script>
+<script src="/period_view_v110.js?v=20261208-v4"></script>
 </body>
 </html>
