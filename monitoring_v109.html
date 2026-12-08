@@ -106,11 +106,13 @@
 }
 </style>
 <link rel="stylesheet" href="/management_ui_v110.css?v=20261208-v111">
+
+<style id="sls-brand-v5">.login .login-box{width:min(520px,100%)!important;overflow:visible!important}.login .brandrow{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:14px!important;width:100%!important;overflow:visible!important}.login #loginLogo{display:block!important;flex:none!important;width:300px!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important;overflow:visible!important}.sidebar .brand{flex-direction:column!important;align-items:center!important;text-align:center!important}.sidebar #sideLogo{display:block!important;background:#fff;border-radius:6px;padding:6px;max-width:100%!important;height:auto!important;overflow:visible!important;box-sizing:border-box}.login #loginLogo img,.sidebar #sideLogo img{display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important}@media(max-width:760px){.login #loginLogo{width:260px!important}}</style>
 </head>
 <body>
 <div class="login" id="login">
   <div class="login-box">
-    <div class="brandrow" style="flex-direction:column;text-align:center"><div id="loginLogo" style="width:280px;max-width:100%"><img data-sls-brand src="/brand_full_v4.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><h1>SLS Breakage Monitoring</h1><div class="sub">Rekap breakage · monitoring insiden · rekonsiliasi SAP</div></div></div>
+    <div class="brandrow" style="flex-direction:column;text-align:center"><div id="loginLogo" style="width:280px;max-width:100%"><img data-sls-brand src="/brand_horizontal_v5.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><h1>SLS Breakage Monitoring</h1><div class="sub">Rekap breakage · monitoring insiden · rekonsiliasi SAP</div></div></div>
     <label>User ID</label><input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Contoh: wms.jkt.spv">
     <label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
     <button class="primary full" id="loginBtn">Masuk</button>
@@ -121,7 +123,7 @@
 
 <div id="app" class="app" style="display:none">
   <aside class="sidebar">
-    <div class="brand" style="flex-direction:column;text-align:center"><div id="sideLogo" style="width:205px;max-width:100%"><img data-sls-brand src="/brand_full_v4.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><div class="brand-title">SLS BREAKAGE<br>MONITORING</div><span class="tag">REKAP & KONTROL</span></div></div>
+    <div class="brand" style="flex-direction:column;text-align:center"><div id="sideLogo" style="width:205px;max-width:100%"><img data-sls-brand src="/brand_horizontal_v5.svg" alt="QUADRA | ROMAN" style="display:block;width:100%;height:auto"></div><div><div class="brand-title">SLS BREAKAGE<br>MONITORING</div><span class="tag">REKAP & KONTROL</span></div></div>
     <div class="side-note"><b>Fokus aplikasi</b>Melihat hasil breakage, rekap per RDC, detail insiden, dan rekonsiliasi SAP. Input dilakukan melalui Breakage Input.</div>
     <div class="nav">
       <button class="active" data-page="ringkasan">⌂ Ringkasan</button>
@@ -323,7 +325,7 @@ async function restore(){initPeriods();$('username').value=sessionStorage.getIte
 </script>
 <script src="/export_photos_v79.js?v=20260909"></script>
 <script src="/sap_master_only_v81.js?v=20260909"></script>
-<script src="/period_view_v110.js?v=20261208-v4"></script>
+<script src="/period_view_brandfree_v5.js"></script>
 <script src="/master_storage_archive_v143.js?v=20261111-v145"></script>
 <script src="/archive_history_recap_v143.js?v=20261103-v143"></script>
 <script src="/ytd_trend_v144.js?v=20261103-v144"></script>
