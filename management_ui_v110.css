@@ -152,3 +152,95 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   .barrow{grid-template-columns:minmax(0,1fr) minmax(30px,.8fr) minmax(58px,.65fr) minmax(50px,.5fr);gap:5px}
   .barrow>span,.barrow>b,.barqty,.barpct{font-size:11.5px}
 }
+
+
+/* Management readability v111 — 2026-12-08 */
+html,body{font-size:16px}
+.app{grid-template-columns:280px 1fr}
+.topbar{height:72px}
+.top-title{font-size:22px}
+.top-meta{font-size:13.5px}
+.top-btn{font-size:15.5px;min-height:44px;padding:11px 17px}
+.sidebar{padding:20px 15px}
+.brand-title{font-size:20px}
+.side-note{font-size:14px;line-height:1.62;padding:15px}
+.side-note b{font-size:15px}
+.nav button{font-size:16.5px;min-height:52px;padding:14px 15px}
+.side-bottom{font-size:13px;line-height:1.65}
+.content{padding:25px 28px 46px}
+.hero{padding:23px 26px;border-radius:17px}
+.hero h1{font-size:clamp(29px,2.15vw,34px);line-height:1.18}
+.hero p{font-size:16px;line-height:1.6}
+.hero .hero-kicker{font-size:13px}
+.hero .hero-right{min-width:245px}
+.hero .hero-right b{font-size:24px}
+.hero .small{font-size:14px}
+.toolbar{gap:12px;margin:19px 0 20px}
+.toolbar .mf{min-width:200px}
+.toolbar .mf>summary{min-height:66px;padding:10px 15px}
+.toolbar .mf .mf-label{font-size:13px}
+.toolbar .mf .mf-value{font-size:17px}
+.toolbar .mf-opt{font-size:15.5px}
+.toolbar #applyMultiFilter{min-height:66px;font-size:17px;padding:12px 24px}
+.toolbar .secondary,.toolbar .primary{font-size:15.5px;min-height:52px}
+#summaryCards{gap:17px}
+#summaryCards .metric{min-height:190px;padding:22px 21px 20px}
+#summaryCards .metric .label{font-size:16px;line-height:1.4}
+#summaryCards .metric .value{font-size:clamp(38px,2.8vw,46px);margin:15px 0 13px}
+#summaryCards .metric .value .small{font-size:15px}
+#summaryCards .metric .foot{font-size:14px;line-height:1.58}
+#summaryCards .pill{font-size:12.5px;padding:5px 9px}
+.two{gap:18px;margin-top:18px}
+.section{padding:22px 22px 23px}
+.section-title{font-size:20.5px;line-height:1.35;margin-bottom:18px}
+.section-title .secondary{font-size:14.5px;padding:10px 15px}
+.barlist{gap:15px}
+.barrow{
+  grid-template-columns:minmax(145px,1.05fr) minmax(220px,2fr) minmax(185px,.95fr)!important;
+  gap:13px!important;
+  font-size:15.5px!important;
+  line-height:1.4;
+}
+.barrow>span,.barrow>b{font-size:15.5px!important}
+.barrow>div:last-child{font-size:15px!important;white-space:nowrap;overflow:visible}
+.bartrack{height:13px}
+.recap-legend107{font-size:13px}
+.recap-table107{font-size:15px}
+.recap-table107 th{font-size:13px;padding:14px 12px}
+.recap-table107 td{padding:14px 12px;line-height:1.45}
+.share107{height:10px}
+.tbl{font-size:15px}
+.tbl th{font-size:13.5px;padding:14px 13px}
+.tbl td{padding:14px 13px;line-height:1.45}
+.hint{font-size:14px}
+.empty{font-size:14.5px}
+.small{font-size:14px}
+.pill{font-size:12.5px}
+@media(min-width:1500px){
+  .content{max-width:1820px}
+  #summaryCards .metric{min-height:196px}
+  #summaryCards .metric .value{font-size:47px}
+  .section-title{font-size:21px}
+  .barrow{grid-template-columns:minmax(165px,1.05fr) minmax(300px,2.2fr) minmax(205px,.95fr)!important}
+}
+@media(min-width:761px) and (max-width:1280px){
+  .app{grid-template-columns:250px 1fr}
+  #summaryCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+  .barrow{grid-template-columns:minmax(145px,1fr) minmax(180px,1.6fr) minmax(175px,.9fr)!important}
+}
+@media(max-width:760px){
+  html,body{font-size:15px}
+  .app{grid-template-columns:1fr}
+  .top-title{font-size:18px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:14px}
+  #summaryCards .metric{min-height:170px}
+  #summaryCards .metric .label{font-size:14px}
+  #summaryCards .metric .value{font-size:32px}
+  #summaryCards .metric .foot{font-size:12.5px}
+  .section-title{font-size:18px}
+  .barrow{grid-template-columns:minmax(105px,1fr) minmax(70px,1.2fr) minmax(118px,.9fr)!important;gap:7px!important}
+  .barrow>span,.barrow>b,.barrow>div:last-child{font-size:12.5px!important}
+  .recap-table107{font-size:12.5px}
+}
