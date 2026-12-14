@@ -1,4 +1,4 @@
-/* Breakage Monitoring v144: YTD charts based on monthly summary, never an average of RDC ratios. */
+/* Breakage Monitoring v147: YTD charts based on monthly summary, never an average of RDC ratios. */
 (function(){
 'use strict';
 if(window.__SLS_BREAKAGE_YTD_144__)return;
@@ -90,51 +90,89 @@ return out}
 function xLabels(data,w,h,l,r,b){
 var pW=w-l-r,step=pW/data.length;
 return data.map((x,i)=>'<text x="'+(l+step*(i+.5))+'" y="'+(h-b+20)+'" text-anchor="middle" font-size="13" font-weight="750" fill="'+INK+'">'+MONTHS[i]+'</text>').join('')}
-function barSvg(data){
+function barSvg(data,inputs){
 var w=900,h=294,l=58,r=17,t=22,b=37;
-var max=roundedScale(Math.max(1,...data.map(d=>d.has?d.total:0)));
+var values=data.map((d,i)=>Math.max(d.total,Number(inputs?.[i]?.total||0)));
+var max=roundedScale(Math.max(1,...values));
 var ph=h-t-b,pw=w-l-r,step=pw/data.length,bw=Math.min(step*.62,45);
-var out=canvas('Volume breakage tiap bulan dalam BOX; warna pucat menunjukkan cakupan parsial',w,h)+grid(max,w,h,l,t,r,b)+xLabels(data,w,h,l,r,b);
+var out=canvas('Breakage per bulan: biru kirim disetujui, hijau pallet disetujui, kuning input belum masuk KPI',w,h)+grid(max,w,h,l,t,r,b)+xLabels(data,w,h,l,r,b);
 data.forEach(function(d,i){
- if(!d.has)return;
+ var all=inputs?.[i],allValue=Math.max(d.total,Number(all?.total||0));
+ if(!d.has&&allValue<=0)return;
  var x=l+step*(i+.5)-bw/2;
  var a=d.delivery/max*ph,z=d.warehouse/max*ph;
- var y=h-b-a;
- var opa=d.full?1:.42;
- out+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+a+'" fill="'+BLUE+'" opacity="'+opa+'" rx="2"><title>'+MONTHS[i]+' Pecah Kirim '+fmt(d.delivery)+' BOX</title></rect>';
- out+='<rect x="'+x+'" y="'+(y-z)+'" width="'+bw+'" height="'+z+'" fill="'+TEAL+'" opacity="'+opa+'" rx="2"><title>'+MONTHS[i]+' Pecah Pallet '+fmt(d.warehouse)+' BOX</title></rect>';
- if(!d.full)out+='<rect x="'+x+'" y="'+(y-z)+'" width="'+bw+'" height="'+(a+z)+'" fill="none" stroke="'+AMBER+'" stroke-width="1.5" stroke-dasharray="5 4"/>';
- out+='<text x="'+(x+bw/2)+'" y="'+Math.max(13,y-z-6)+'" text-anchor="middle" font-size="12" fill="'+(d.full?INK:AMBER)+'" font-weight="850">'+fmt(d.total)+'</text>';
+ var pending=Math.max(0,allValue-d.total)/max*ph;
+ var y=h-b-a,top=y-z-pending;
+ var opacity=d.full?1:.75;
+ if(a>0)out+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+a+'" fill="'+BLUE+'" opacity="'+opacity+'" rx="2"><title>'+MONTHS[i]+' Pecah Kirim masuk KPI '+fmt(d.delivery)+' BOX</title></rect>';
+ if(z>0)out+='<rect x="'+x+'" y="'+(y-z)+'" width="'+bw+'" height="'+z+'" fill="'+TEAL+'" opacity="'+opacity+'" rx="2"><title>'+MONTHS[i]+' Pecah Pallet masuk KPI '+fmt(d.warehouse)+' BOX</title></rect>';
+ if(pending>0)out+='<rect x="'+x+'" y="'+top+'" width="'+bw+'" height="'+pending+'" fill="'+AMBER+'" opacity=".67" rx="2"><title>'+MONTHS[i]+' belum masuk KPI '+fmt(allValue-d.total)+' BOX</title></rect>';
+ if(!d.full)out+='<rect x="'+x+'" y="'+top+'" width="'+bw+'" height="'+(a+z+pending)+'" fill="none" stroke="'+AMBER+'" stroke-width="1.7" stroke-dasharray="5 4"/>';
+ out+='<text x="'+(x+bw/2)+'" y="'+Math.max(13,top-6)+'" text-anchor="middle" font-size="12" fill="'+(d.full?INK:AMBER)+'" font-weight="850">'+fmt(allValue)+(d.full?'':'*')+'</text>';
 });
-return out+'</svg>'}
+return out+'</svg>';
+}
 function points(data,key,w,h,l,t,r,b,ymax){
 var ph=h-t-b,pw=w-l-r,step=pw/data.length;
 return data.map(function(d,i){var v=d[key];if(v===null||v===undefined||!Number.isFinite(v))return null;return {x:l+step*(i+.5),y:h-b-v/ymax*ph,value:v,month:i}})}
-function pathWithGaps(ps,color){
+function pathWithGaps(ps,color,dashed){
 var seg='',started=false;
 for(const p of ps){if(!p){started=false;continue}seg+=(started?' L ':' M ')+p.x.toFixed(2)+' '+p.y.toFixed(2);started=true}
-var out='<path d="'+seg+'" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>';
-for(const p of ps){if(!p)continue;out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="'+color+'" stroke="#fff" stroke-width="2"><title>'+MONTHS[p.month]+' '+dec(p.value)+' /10.000 BOX</title></circle>'}
-return out}
+var dash=dashed?' stroke-dasharray="9 7"':'';
+var out='<path d="'+seg+'" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"'+dash+'/>';
+for(const p of ps){if(!p)continue;out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="'+(dashed?'#fff':color)+'" stroke="'+color+'" stroke-width="2"><title>'+MONTHS[p.month]+' '+fmt(p.value)+(dashed?' BOX sementara':' /10.000 BOX')+'</title></circle>'}
+return out;
+}
 function rateSvg(data){
 var w=900,h=294,l=61,r=17,t=24,b=38;
 var vals=data.flatMap(d=>[d.deliveryRate,d.warehouseRate]).filter(v=>v!==null&&Number.isFinite(v));
 if(!vals.length)return '<div class="ytd144-load">Rasio belum bisa dihitung: denominator lengkap belum tersedia.</div>';
 var max=roundedScale(Math.max(1,...vals));
 return canvas('Rasio bulanan untuk data dengan cakupan RDC dan denominator lengkap',w,h)+grid(max,w,h,l,t,r,b)+xLabels(data,w,h,l,r,b)+pathWithGaps(points(data,'deliveryRate',w,h,l,t,r,b,max),BLUE)+pathWithGaps(points(data,'warehouseRate',w,h,l,t,r,b,max),TEAL)+'</svg>'}
-function cumulativeSvg(cur,prev){
+function cumulativeSvg(cur,prev,inputs){
 var w=900,h=257,l=61,r=17,t=22,b=35;
-var a=0,bTotal=0,current=[],previous=[];
-var usable=0;
+var accumulated=0,baseline=0,partial=false;
+var validated=[],provisional=[],previous=[];
 for(var i=0;i<cur.length;i++){
- var eligible=cur[i].full&&prev[i]&&prev[i].full;
- if(eligible){a+=cur[i].total;bTotal+=prev[i].total;usable++}
- current.push({current:eligible?a:null,previous:eligible?bTotal:null});
+ var d=cur[i],p=prev[i],intake=inputs?.[i];
+ if(p?.full){baseline+=p.total;previous.push({previous:baseline})}
+ else previous.push({previous:null});
+ if(!partial&&d.full){
+   accumulated+=d.total;
+   validated.push({validated:accumulated});
+   provisional.push({provisional:null});
+   continue;
+ }
+ if(!partial){
+   partial=true;
+   if(i>0&&validated[i-1]?.validated!==null&&validated[i-1]?.validated!==undefined)
+     provisional[i-1]={provisional:validated[i-1].validated};
+ }
+ validated.push({validated:null});
+ var available=Number(intake?.totalCount||0)>0||d.has;
+ if(!available){provisional.push({provisional:null});continue}
+ accumulated+=Number(intake?.totalCount||0)>0?Number(intake.total):d.total;
+ provisional.push({provisional:accumulated});
 }
-if(!usable)return '<div class="ytd144-load">Belum ada bulan dengan data lengkap pada kedua tahun.</div>';
-var max=roundedScale(Math.max(a,bTotal,1));
-var drawData=current.map((x,i)=>({current:x.current,previous:x.previous}));
-return canvas('Akumulasi YTD lengkap dan sebanding dengan tahun sebelumnya',w,h)+grid(max,w,h,l,t,r,b)+xLabels(cur,w,h,l,r,b)+pathWithGaps(points(drawData,'current',w,h,l,t,r,b,max),BLUE)+pathWithGaps(points(drawData,'previous',w,h,l,t,r,b,max),GRAY)+'</svg>'}
+var pMax=Math.max(1,...validated.map(x=>Number(x.validated)||0),
+ ...provisional.map(x=>Number(x.provisional)||0),
+ ...previous.map(x=>Number(x.previous)||0));
+var max=roundedScale(pMax);
+var output=canvas('Akumulasi YTD 2026 resmi sampai bulan lengkap, garis putus-putus hingga Desember untuk seluruh input belum final; 2025 sebagai referensi',w,h)+
+grid(max,w,h,l,t,r,b)+xLabels(cur,w,h,l,r,b)+
+pathWithGaps(points(previous,'previous',w,h,l,t,r,b,max),GRAY)+
+pathWithGaps(points(validated,'validated',w,h,l,t,r,b,max),BLUE)+
+pathWithGaps(points(provisional,'provisional',w,h,l,t,r,b,max),BLUE,true);
+var last=-1,val=null;
+for(var j=0;j<provisional.length;j++)if(provisional[j].provisional!==null){
+ last=j;val=provisional[j].provisional;
+}
+if(last>=0){
+ var p=points(provisional,'provisional',w,h,l,t,r,b,max)[last];
+ if(p)output+='<text x="'+Math.min(w-r-6,p.x)+'" y="'+Math.max(14,p.y-11)+'" text-anchor="middle" fill="'+BLUE+'" font-weight="900" font-size="13">'+fmt(val)+'*</text>';
+}
+return output+'</svg>';
+}
 function legend(a,b){return '<div class="ytd144-legend"><span><i style="background:'+BLUE+'"></i>'+esc(a)+'</span><span><i style="background:'+TEAL+'"></i>'+esc(b)+'</span></div>'}
 function graph(title,legendHtml,svg,foot,wide){
 return '<article class="ytd144-graph'+(wide?' wide':'')+'"><h3>'+esc(title)+'</h3>'+legendHtml+
@@ -154,6 +192,28 @@ return Array.from({length:endMonth},(_,i)=>{
   warehouseRate:full&&fbW===0&&denW>0?wh/denW*10000:null,
   deliveryDen:denD,warehouseDen:denW,fbD,fbW};
 })}
+function inputMonthRows(all,year,endMonth){
+ var map=new Map((all?.by_period||[]).map(p=>[p.period,p]));
+ return Array.from({length:endMonth},(_,i)=>{
+  var key=year+'-'+String(i+1).padStart(2,'0'),s=map.get(key);
+  return {period:key,total:Number(s?.total_box||0),totalCount:Number(s?.total_count||0),
+   approved:Number(s?.approved_box||0),draft:Number(s?.draft_box||0),
+   rdcInput:Number(s?.rdcs_with_input||0),rdcSelected:Number(s?.rdcs_selected||0)};
+ });
+}
+function provisionalMetrics(rows,input){
+ var sum=0;var pending=0;var newMonths=[];
+ for(var i=0;i<rows.length;i++){
+  var d=rows[i],x=input[i];
+  var v=d.full?d.total:(x?.totalCount>0?x.total:d.has?d.total:0);
+  sum+=v;
+  if(!d.full&&x?.totalCount>0){
+   pending+=Math.max(0,x.total-d.total);
+   newMonths.push({month:i+1,total:x.total,approved:d.total,gap:Math.max(0,x.total-d.total),rdcs:x.rdcInput});
+  }
+ }
+ return {sum,pending,newMonths};
+}
 function yearMonths(state){
 var now=currentWib(),years=(state?.years||[]).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
 var year=years.length?years[years.length-1]:now.year;
@@ -177,73 +237,102 @@ var rateW=eligibleW.reduce((s,x)=>s+x.warehouse,0)/Math.max(1,eligibleW.reduce((
 return {complete,recorded,completeQty,kirim,pallet,pairs,pairCurrent,pairPrev,yoy,rateD:eligibleR.length?rateD:null,
 rateW:eligibleW.length?rateW:null,partial:rows.filter(x=>x.has&&!x.full),missing:rows.filter(x=>!x.has),endMonth,year};
 }
-function insightText(rows,prior,metrics){
-var full=metrics.complete,peak=full.reduce((p,c)=>!p||c.total>p.total?c:p,null);
-var last=full.at(-1),previous=last?rows[last.month-2]:null;
-var mom=last&&previous&&previous.full&&previous.total>0?(last.total/previous.total-1)*100:null;
-var one='<b>Bulan tertinggi:</b> '+(peak?MONTHS[peak.month-1]+' '+fmt(peak.total)+' BOX (cakupan lengkap)':'Belum ada data lengkap.');
-var two='<b>Perubahan bulanan:</b> '+(mom!==null?MONTHS[last.month-1]+' vs '+MONTHS[previous.month-1]+' '+delta(mom):'Belum tersedia dua bulan berurutan dengan data lengkap.');
-var three='<b>Perbandingan YTD:</b> '+(metrics.yoy!==null?fmt(metrics.pairCurrent)+' vs '+fmt(metrics.pairPrev)+' BOX ('+delta(metrics.yoy)+', '+metrics.pairs.length+' bulan sebanding)':'Belum ada bulan sebanding dengan tahun sebelumnya.');
-return '<div class="ytd144-insights"><div class="ytd144-insight">'+one+'</div><div class="ytd144-insight">'+two+'</div><div class="ytd144-insight">'+three+'</div></div>'}
-function kpi(label,value,foot,kind){return '<div class="ytd144-kpi '+(kind||'')+'"><label>'+esc(label)+'</label><b>'+esc(value)+'</b><small>'+esc(foot)+'</small></div>'}
-function table(rows){
-return '<details class="ytd144-a11y"><summary>Lihat tabel angka per bulan</summary><div style="overflow-x:auto"><table class="ytd144-table"><thead><tr><th>Bulan</th><th>Kirim BOX</th><th>Pallet BOX</th><th>Total BOX</th><th>Rasio Kirim</th><th>Rasio Pallet</th><th>Cakupan</th></tr></thead><tbody>'+
-rows.map(r=>'<tr><td>'+MONTHS[r.month-1]+'</td><td>'+fmt(r.delivery)+'</td><td>'+fmt(r.warehouse)+'</td><td><b>'+fmt(r.total)+'</b></td><td>'+(r.deliveryRate!==null?dec(r.deliveryRate):'—')+'</td><td>'+(r.warehouseRate!==null?dec(r.warehouseRate):'—')+'</td><td>'+(r.full?'Lengkap':r.has?'Parsial '+r.coverage+'/'+r.totalRdc:'Belum ada')+'</td></tr>').join('')+
-'</tbody></table></div></details>'}
-function render(source,prev,state){
-var info=yearMonths(state),rows=getRows(source,info.year,info.end),prior=getRows(prev,info.year-1,info.end),m=insightCards(rows,prior,info.year,info.end);
-var name=MONTHS[info.end-1]+' '+info.year,scope=info.rdcs.length===5?'Semua RDC':info.rdcs.join(', ');
-var label='Jan–'+MONTHS[info.end-1]+' '+info.year+' · '+scope;
-var warn=m.partial.length?'Data sebagian: '+m.partial.map(r=>MONTHS[r.month-1]+' ('+r.coverage+'/'+r.totalRdc+' RDC)').join(', ')+'. ':'';
-if(m.missing.length)warn+='Belum ada data: '+m.missing.map(r=>MONTHS[r.month-1]).join(', ')+'. ';
-warn+='Rasio hanya ditampilkan untuk bulan dengan cakupan RDC lengkap dan denominator pada periode yang sama. Tidak memakai rerata rasio antar-RDC.';
-var metrics='<div class="ytd144-kpis">'+
- kpi('Total YTD tercatat',fmt(m.recorded)+' BOX',m.complete.length+'/'+rows.length+' bulan lengkap','highlight')+
- kpi('Pecah Kirim',fmt(m.kirim)+' BOX',m.recorded?((m.kirim/m.recorded*100).toFixed(1)+'% dari total tercatat'):'Belum ada data','')+
- kpi('Pecah Pallet',fmt(m.pallet)+' BOX',m.recorded?((m.pallet/m.recorded*100).toFixed(1)+'% dari total tercatat'):'Belum ada data','teal')+
- kpi('YTD sebanding vs '+(info.year-1),m.yoy===null?'—':delta(m.yoy),m.yoy===null?'Belum ada periode pembanding':m.pairs.length+' bulan sama-sama lengkap','warn')+
-'</div>';
-var head='<div class="ytd144-head"><div><h2>Tren Breakage YTD</h2><p class="ytd144-desc">'+esc(label)+' · Jumlah BOX, rasio, dan perbandingan tahunan</p></div><span class="ytd144-tag">'+(m.partial.length||m.missing.length?'Sebagian data belum lengkap':'Cakupan lengkap')+'</span></div>';
-var monthly=graph('Jumlah Pecah per Bulan (BOX)',legend('Pecah Kirim','Pecah Pallet'),barSvg(rows),'Batang transparan bergaris menunjukkan data sebagian. Tinggi batang bukan otomatis pencapaian KPI.',false);
-var ratio=graph('Tren Rasio per 10.000 BOX',legend('Kirim / Delivered','Pallet / Stock Exposure'),rateSvg(rows),'Tidak ada titik pada bulan yang datanya parsial atau memakai denominator dari periode lain.',false);
-var cumulLegend='<div class="ytd144-legend"><span><i style="background:'+BLUE+'"></i>'+info.year+'</span><span><i style="background:'+GRAY+'"></i>'+(info.year-1)+'</span></div>';
-var cum=graph('Akumulasi YTD: '+info.year+' vs '+(info.year-1),cumulLegend,cumulativeSvg(rows,prior),'Perbandingan hanya menggunakan bulan dengan cakupan RDC lengkap di kedua tahun. Tidak menjumlahkan bulan yang berbeda cakupannya.',true);
-var intro='<div class="ytd144-graphs">'+monthly+ratio+cum+'</div>';
-var summary=insightText(rows,prior,m);
-var foot='<div class="ytd144-alert">'+esc(warn)+'</div>';
-var q=document.getElementById('slsYtdQuick144');
-var f=document.getElementById('slsYtdFull144');
-if(q){
-q.innerHTML=head+metrics+'<div class="ytd144-graphs">'+monthly+'</div>'+summary+
-'<button class="ytd144-quick-action" type="button" id="slsYtdGoRecap144">Lihat analisis lengkap di Rekap Breakage</button>'+foot;
-var btn=document.getElementById('slsYtdGoRecap144');
-if(btn)btn.onclick=function(){if(typeof showPage==='function')showPage('rekap');window.scrollTo({top:0,behavior:'smooth'})};
+function insightText(rows,prior,metrics,inputs,p){
+var valid=metrics.complete,peak=valid.reduce((a,b)=>!a||b.total>a.total?b:a,null);
+var lastValid=valid.at(-1),prevValid=lastValid?rows[lastValid.month-2]:null;
+var mom=lastValid&&prevValid&&prevValid.full&&prevValid.total>0?(lastValid.total/prevValid.total-1)*100:null;
+var highest=rows.reduce((a,r,i)=>{var value=r.full?r.total:(inputs[i]?.totalCount>0?inputs[i].total:r.has?r.total:0);
+ return !a||value>a.value?{i,value,full:r.full}:a},null);
+var one='<b>Tertinggi tercatat:</b> '+(highest&&highest.value>0?MONTHS[highest.i]+' '+fmt(highest.value)+' BOX '+(highest.full?'(lengkap)':'(sementara)'):'Belum ada data.');
+var two='<b>Bulan lengkap terakhir:</b> '+(mom!==null?MONTHS[lastValid.month-1]+' vs '+MONTHS[prevValid.month-1]+' '+delta(mom):'Belum tersedia dua bulan penuh yang berurutan.');
+var three='<b>YoY tervalidasi:</b> '+(metrics.yoy!==null?fmt(metrics.pairCurrent)+' vs '+fmt(metrics.pairPrev)+' BOX ('+delta(metrics.yoy)+', '+metrics.pairs.length+' bulan sebanding)':'Belum ada bulan sebanding.');
+return '<div class="ytd144-insights"><div class="ytd144-insight">'+one+'</div><div class="ytd144-insight">'+two+'</div><div class="ytd144-insight">'+three+'</div></div>';
 }
-if(f)f.innerHTML=head+metrics+intro+summary+table(rows)+foot;
+function kpi(label,value,foot,kind){return '<div class="ytd144-kpi '+(kind||'')+'"><label>'+esc(label)+'</label><b>'+esc(value)+'</b><small>'+esc(foot)+'</small></div>'}
+function table(rows,inputs){
+return '<details class="ytd144-a11y"><summary>Lihat tabel angka per bulan (data resmi dan input sementara)</summary><div style="overflow-x:auto"><table class="ytd144-table"><thead><tr><th>Bulan</th><th>Kirim masuk KPI</th><th>Pallet masuk KPI</th><th>Total masuk KPI</th><th>Semua input</th><th>Selisih belum KPI</th><th>Rasio Kirim</th><th>Rasio Pallet</th><th>Status</th></tr></thead><tbody>'+
+rows.map((r,i)=>{
+ var x=inputs[i],total=r.full?r.total:(x?.totalCount>0?x.total:r.total);
+ var gap=Math.max(0,total-r.total);
+ var desc=r.full?'Lengkap':(x?.totalCount>0?'Sementara · '+x.rdcInput+'/'+x.rdcSelected+' RDC input':r.has?'Parsial '+r.coverage+'/'+r.totalRdc:'Belum ada input');
+ return '<tr><td>'+MONTHS[r.month-1]+'</td><td>'+fmt(r.delivery)+'</td><td>'+fmt(r.warehouse)+'</td><td><b>'+fmt(r.total)+'</b></td><td><b>'+fmt(total)+'</b></td><td>'+fmt(gap)+'</td><td>'+(r.deliveryRate!==null?dec(r.deliveryRate):'—')+'</td><td>'+(r.warehouseRate!==null?dec(r.warehouseRate):'—')+'</td><td>'+esc(desc)+'</td></tr>';
+}).join('')+'</tbody></table></div></details>';
+}
+function render(source,prev,state,allInput){
+var info=yearMonths(state),rows=getRows(source,info.year,info.end),
+prior=getRows(prev,info.year-1,info.end),inputs=inputMonthRows(allInput,info.year,info.end);
+var m=insightCards(rows,prior,info.year,info.end),p=provisionalMetrics(rows,inputs);
+var scope=info.rdcs.length===5?'Semua RDC':info.rdcs.join(', ');
+var label='Jan–'+MONTHS[info.end-1]+' '+info.year+' · '+scope;
+var now=currentWib(),partial=rows.filter(x=>!x.full);
+var lastComplete=rows.filter(x=>x.full).at(-1);
+var updated=new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';
+var warnings=[];
+if(p.newMonths.length)warnings.push('September–Desember atau bulan tidak lengkap ditampilkan sebagai SEMENTARA dari semua status insiden (termasuk Draft).');
+if(partial.length)warnings.push('Cakupan KPI belum lengkap: '+partial.map(x=>MONTHS[x.month-1]+(x.has?' '+x.coverage+'/'+x.totalRdc:' belum ada KPI')).join(', ')+'.');
+warnings.push('Perbandingan YoY resmi hanya menggunakan bulan yang lengkap di kedua tahun; angka sementara tidak dihitung sebagai perbaikan atau penurunan KPI.');
+warnings.push('Rasio hanya ditampilkan jika RDC dan denominator bulan yang sama lengkap (tanpa fallback).');
+var head='<div class="ytd144-head"><div><h2>Tren Breakage YTD · sampai '+MONTHS[info.end-1]+' '+info.year+'</h2>'+
+'<p class="ytd144-desc">'+esc(label)+' · Diperbarui '+esc(updated)+' · Snapshot dari Supabase</p></div>'+
+'<span class="ytd144-tag">'+(partial.length?'Data September–Desember sementara':'Cakupan lengkap')+'</span></div>';
+var metrics='<div class="ytd144-kpis">'+
+kpi('YTD seluruh input',fmt(p.sum)+' BOX','Termasuk Draft pada bulan sementara','highlight')+
+kpi('YTD masuk perhitungan KPI',fmt(m.recorded)+' BOX',m.complete.length+' bulan lengkap; sisanya provisional','')+
+kpi('Belum masuk KPI',fmt(p.pending)+' BOX','Selisih data pada bulan belum lengkap','warn')+
+kpi('YoY bulan sebanding',m.yoy===null?'—':delta(m.yoy),m.yoy===null?'Belum ada bulan sebanding':m.pairs.length+' bulan lengkap dibanding '+(info.year-1),'teal')+
+kpi('Pecah Kirim (masuk KPI)',fmt(m.kirim)+' BOX','Belum mencakup semua Draft','')+
+kpi('Pecah Pallet (masuk KPI)',fmt(m.pallet)+' BOX','Belum mencakup semua Draft','teal')+
+'</div>';
+var barLegend=legend('Kirim (masuk KPI)','Pallet (masuk KPI)')+
+'<div class="ytd144-legend"><span><i style="background:'+AMBER+'"></i>Belum masuk KPI · Draft/review</span></div>';
+var monthly=graph('Volume Breakage Bulanan · Semua Input (BOX)',barLegend,barSvg(rows,inputs),
+'*Bulan sementara: segmen kuning adalah selisih insiden yang belum masuk perhitungan KPI.',false);
+var ratio=graph('Rasio Breakage per 10.000 BOX (hanya bulan lengkap)',
+legend('Kirim / Delivered BOX','Pallet / Stock Exposure'),rateSvg(rows),
+'Rasio tidak dipaksakan untuk Sep–Des jika basis data/denominator belum final.',false);
+var cumulLegend='<div class="ytd144-legend"><span><i style="background:'+BLUE+'"></i>'+info.year+' cakupan lengkap</span>'+
+'<span><i style="background:'+BLUE+';opacity:.45"></i>'+info.year+' sementara (garis putus-putus)</span>'+
+'<span><i style="background:'+GRAY+'"></i>'+(info.year-1)+' pembanding</span></div>';
+var cumulative=graph('Akumulasi YTD: '+info.year+' vs '+(info.year-1),cumulLegend,cumulativeSvg(rows,prior,inputs),
+'*Garis biru putus-putus melanjutkan tren menggunakan SELURUH INPUT bulan belum lengkap. Garis abu-abu 2025 hanya referensi; tidak digunakan menghitung YoY pada bulan sementara.',true);
+var summary=insightText(rows,prior,m,inputs,p);
+var foot='<div class="ytd144-alert">'+esc(warnings.join(' '))+'</div>';
+var q=document.getElementById('slsYtdQuick144'),f=document.getElementById('slsYtdFull144');
+if(q){
+ q.innerHTML=head+metrics+'<div class="ytd144-graphs">'+monthly+'</div>'+summary+
+ '<button class="ytd144-quick-action" type="button" id="slsYtdGoRecap144">Lihat grafik lengkap di Rekap Breakage</button>'+foot;
+ var btn=document.getElementById('slsYtdGoRecap144');
+ if(btn)btn.onclick=()=>{if(typeof showPage==='function')showPage('rekap');window.scrollTo({top:0,behavior:'smooth'})};
+}
+if(f)f.innerHTML=head+metrics+'<div class="ytd144-graphs">'+monthly+ratio+cumulative+'</div>'+summary+table(rows,inputs)+foot;
 }
 async function update(state){
 if(!active())return;
 mount();
 var input=yearMonths(state);
 if(!input.rdcs.length){empty('Pilih minimal satu RDC untuk menampilkan YTD.');return}
-var key=input.year+'|'+input.end+'|'+input.rdcs.join('~');
-if(key===lastKey)return;lastKey=key;
 var serial=++token;
-empty('Memuat data YTD '+input.year+' dari database…');
+empty('Memuat data YTD '+input.year+' sampai '+MONTHS[input.end-1]+'…');
 var months=Array.from({length:input.end},(_,i)=>i+1);
 try{
-var jobs=[rpc('breakage_filter_summary_v111',{p_years:[input.year],p_months:months,p_rdcs:input.rdcs})];
+var jobs=[
+ rpc('breakage_filter_summary_v111',{p_years:[input.year],p_months:months,p_rdcs:input.rdcs}),
+ rpc('breakage_input_coverage_v146',{p_years:[input.year],p_months:months,p_rdcs:input.rdcs})
+];
 if(input.year>2025)jobs.push(rpc('breakage_filter_summary_v111',{p_years:[input.year-1],p_months:months,p_rdcs:input.rdcs}));
 var a=await Promise.all(jobs);
 if(serial!==token)return;
-if(!a[0]||!Array.isArray(a[0].periods))throw Error('Format ringkasan bulanan tidak tersedia.');
-render(a[0],a[1]||{periods:[]},state);
-}catch(e){if(serial!==token)return;lastKey='';empty('Tren YTD gagal dimuat: '+String(e?.message||e))}
+if(!a[0]||!Array.isArray(a[0].periods))throw Error('Ringkasan KPI bulanan tidak tersedia.');
+if(!a[1]||!Array.isArray(a[1].by_period))throw Error('Rekap semua status belum tersedia.');
+render(a[0],a[2]||{periods:[]},state,a[1]);
+}catch(e){if(serial!==token)return;empty('Tren YTD gagal dimuat: '+String(e?.message||e))}
 }
 function boot(){
 mount();
 window.addEventListener('sls:breakage-filter-applied',function(ev){update(ev.detail||{})});
 if(window.__SLS_BREAKAGE_FILTER_STATE)update(window.__SLS_BREAKAGE_FILTER_STATE);
+window.addEventListener('focus',function(){if(active()&&window.__SLS_BREAKAGE_FILTER_STATE)update(window.__SLS_BREAKAGE_FILTER_STATE)});
+setInterval(function(){if(active()&&!document.hidden&&window.__SLS_BREAKAGE_FILTER_STATE)update(window.__SLS_BREAKAGE_FILTER_STATE)},5*60*1000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
