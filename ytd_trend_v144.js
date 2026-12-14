@@ -77,7 +77,7 @@ mounted=true;
 }
 function empty(reason){
 mount();['slsYtdQuick144','slsYtdFull144'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<div class="ytd144-load">'+esc(reason)+'</div>'})}
-function roundedScale(max){if(max<=0)return 1;var step=Math.pow(10,Math.floor(Math.log10(max/4||1)));var multiple=Math.ceil(max/4/step);return step*Math.max(1,multiple)*4}
+function roundedScale(max){if(max<=0)return 1;var raw=max/4,base=Math.pow(10,Math.floor(Math.log10(raw)));var candidates=[1,1.25,1.5,2,2.5,3,4,5,6,8,10];var factor=candidates.find(x=>x>=raw/base)||10;return factor*base*4}
 function canvas(title,w,h){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(title)+'">'}
 function grid(max,w,h,l,t,r,b){
 var pH=h-t-b,pW=w-l-r,out='';
@@ -115,12 +115,12 @@ return out+'</svg>';
 function points(data,key,w,h,l,t,r,b,ymax){
 var ph=h-t-b,pw=w-l-r,step=pw/data.length;
 return data.map(function(d,i){var v=d[key];if(v===null||v===undefined||!Number.isFinite(v))return null;return {x:l+step*(i+.5),y:h-b-v/ymax*ph,value:v,month:i}})}
-function pathWithGaps(ps,color,dashed){
+function pathWithGaps(ps,color,dashed,unit){
 var seg='',started=false;
 for(const p of ps){if(!p){started=false;continue}seg+=(started?' L ':' M ')+p.x.toFixed(2)+' '+p.y.toFixed(2);started=true}
 var dash=dashed?' stroke-dasharray="9 7"':'';
 var out='<path d="'+seg+'" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"'+dash+'/>';
-for(const p of ps){if(!p)continue;out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="'+(dashed?'#fff':color)+'" stroke="'+color+'" stroke-width="2"><title>'+MONTHS[p.month]+' '+fmt(p.value)+(dashed?' BOX sementara':' /10.000 BOX')+'</title></circle>'}
+for(const p of ps){if(!p)continue;out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.5" fill="'+(dashed?'#fff':color)+'" stroke="'+color+'" stroke-width="2"><title>'+MONTHS[p.month]+' '+fmt(p.value)+(unit|| (dashed?'BOX sementara':'rasio/10.000 BOX'))+'</title></circle>'}
 return out;
 }
 function rateSvg(data){
@@ -160,9 +160,9 @@ var pMax=Math.max(1,...validated.map(x=>Number(x.validated)||0),
 var max=roundedScale(pMax);
 var output=canvas('Akumulasi YTD 2026 resmi sampai bulan lengkap, garis putus-putus hingga Desember untuk seluruh input belum final; 2025 sebagai referensi',w,h)+
 grid(max,w,h,l,t,r,b)+xLabels(cur,w,h,l,r,b)+
-pathWithGaps(points(previous,'previous',w,h,l,t,r,b,max),GRAY)+
-pathWithGaps(points(validated,'validated',w,h,l,t,r,b,max),BLUE)+
-pathWithGaps(points(provisional,'provisional',w,h,l,t,r,b,max),BLUE,true);
+pathWithGaps(points(previous,'previous',w,h,l,t,r,b,max),GRAY,false,' BOX')+
+pathWithGaps(points(validated,'validated',w,h,l,t,r,b,max),BLUE,false,' BOX')+
+pathWithGaps(points(provisional,'provisional',w,h,l,t,r,b,max),BLUE,true,' BOX sementara');
 var last=-1,val=null;
 for(var j=0;j<provisional.length;j++)if(provisional[j].provisional!==null){
  last=j;val=provisional[j].provisional;
